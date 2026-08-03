@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stepLogs  StepLog[]
+}
+
+
+
+model StepLog {
+  id        String   @id @default(cuid())
+  steps     Int
+  distance  Float?
+  calories  Float?
+  duration  Int?
+  date       DateTime
+  createdAt DateTime @default(now())
+  userId     String
+  user       User @relation(fields: [userId], references: [id])
+}

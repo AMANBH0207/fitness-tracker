@@ -1,4 +1,4 @@
-import React from 'react'
+'use client'
 import { MetricCard } from '../cards/metric-card'
 import { Droplet, Flame, TrendingUp, Weight } from 'lucide-react'
 import { StreakCard } from '../cards/streak-card'
