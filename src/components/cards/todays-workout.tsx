@@ -2,7 +2,7 @@
 
 import { Clock, Flame, Map } from 'lucide-react'
 
-export function TodaysWorkout() {
+export function TodaysWorkout({workout}: {workout: any}) {
   return (
     <div className="bg-card rounded-lg border border-border p-4">
       <div className="flex items-center justify-between mb-4">

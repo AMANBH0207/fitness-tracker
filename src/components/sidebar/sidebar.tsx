@@ -1,26 +1,11 @@
-'use client'
+"use client";
 
-import {
-  Home,
-  TrendingUp,
-  Weight,
-  Dumbbell,
-  Flame,
-  Droplet,
-  BarChart3,
-  Target,
-  User,
-  Settings,
-  Crown,
-} from 'lucide-react'
-import { useState } from 'react'
+import { Home, TrendingUp, Weight, Dumbbell, Flame, Droplet, BarChart3, Target, User, Settings, HeartPulse, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function Sidebar() {
-  const pathname = usePathname();
-
-  const menuItems = [
+const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/steps", label: "Steps", icon: TrendingUp },
   { href: "/weight", label: "Weight", icon: Weight },
@@ -33,76 +18,81 @@ export default function Sidebar() {
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+export default function Sidebar() {
+  const pathname = usePathname();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  function closeDrawer() {
+    drawer.current?.close();
+  }
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    function handleResize() {
+      if (desktop.matches) closeDrawer();
+    }
+    desktop.addEventListener("change", handleResize);
+    window.addEventListener("popstate", closeDrawer);
+    return () => {
+      desktop.removeEventListener("change", handleResize);
+      window.removeEventListener("popstate", closeDrawer);
+    };
+  }, []);
+
+  const brand = (
+    <Link href="/dashboard" onNavigate={closeDrawer} className="inline-flex shrink-0 items-center gap-2.5 text-[1.25rem] font-bold tracking-[-0.05em]">
+      <span className="grid size-8 place-items-center rounded-lg bg-emerald-600 text-white">
+        <HeartPulse className="size-5" aria-hidden="true" />
+      </span>
+      FitTrack
+    </Link>
+  );
+
+  const navigation = (
+    <nav aria-label="Main navigation" className="flex flex-col gap-1 px-3 py-4">
+      {menuItems.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} onNavigate={closeDrawer} aria-current={pathname === href ? "page" : undefined}
+          className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors ${pathname === href
+            ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/12 dark:text-emerald-300"
+            : "text-sidebar-foreground hover:bg-sidebar-accent"}`}>
+          <Icon className="size-[1.125rem] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+
   return (
-    <div className="fixed left-0 top-0 h-screen w-56 border-r border-border bg-sidebar flex flex-col z-40">
-      {/* Logo */}
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-            <Heart className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-lg font-bold text-foreground">FitTrack</span>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2">
-  {menuItems.map((item) => {
-    const Icon = item.icon;
-    const isActive = pathname === item.href;
-
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1 ${
-          isActive
-            ? "bg-emerald-100 text-emerald-700"
-            : "text-sidebar-foreground hover:bg-sidebar-accent"
-        }`}
-      >
-        <Icon className="w-5 h-5" />
-        <span className="text-sm font-medium">{item.label}</span>
-      </Link>
-    );
-  })}
-</nav>
-
-      {/* Premium Section */}
-      <div className="p-4 border-t border-border">
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Crown className="w-5 h-5 text-emerald-600" />
-            <h3 className="font-semibold text-sm text-foreground">Go Premium</h3>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            Unlock advanced insights and achieve your goals faster
-          </p>
-          <button className="w-full bg-emerald-600 text-white text-sm font-medium py-2 rounded-lg hover:bg-emerald-700 transition-colors">
-            Upgrade Now
-          </button>
-        </div>
-      </div>
-
-      {/* Dark Mode Toggle */}
-      <div className="p-4 border-t border-border flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Dark Mode</span>
-        <button className="relative inline-flex h-6 w-10 items-center rounded-full bg-gray-300">
-          <span className="inline-block h-4 w-4 transform rounded-full bg-white transition" />
+    <>
+      <aside className="fixed inset-y-0 left-0 hidden w-56 overflow-y-auto border-r border-border bg-sidebar md:block">
+        <div className="fittrack-header">{brand}</div>
+        {navigation}
+      </aside>
+      <div className="flex items-center gap-2 md:hidden">
+        <button type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-navigation"
+          className="grid size-11 place-items-center rounded-lg hover:bg-sidebar-accent"
+          onClick={() => { drawer.current?.showModal(); setOpen(true); }}>
+          <Menu className="size-6" aria-hidden="true" />
         </button>
+        {brand}
       </div>
-    </div>
-  )
-}
-
-function Heart(props: any) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      {...props}
-    >
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
-  )
+      <dialog id="mobile-navigation" ref={drawer} aria-label="Navigation" onClose={() => setOpen(false)}
+        className="navigation-drawer fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-r border-border bg-sidebar p-0 text-sidebar-foreground"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX >= bounds.right || event.clientX < bounds.left) closeDrawer();
+        }}>
+        <div className="fittrack-header gap-2">
+          <button type="button" autoFocus aria-label="Close navigation" onClick={closeDrawer}
+            className="grid size-11 place-items-center rounded-lg hover:bg-sidebar-accent">
+            <X className="size-6" aria-hidden="true" />
+          </button>
+          {brand}
+        </div>
+        {navigation}
+      </dialog>
+    </>
+  );
 }

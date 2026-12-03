@@ -12,6 +12,7 @@ export const baseApi = createApi({
         "Weight",
         "Water",
         "Calories",
+        "Dashboard"
     ],
     endpoints: () => ({}),
 });

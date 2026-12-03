@@ -38,7 +38,7 @@ const activities: Activity[] = [
   },
 ]
 
-export function RecentActivities() {
+export function RecentActivities({activities}: {activities: Activity[]}) {
   return (
     <div className="bg-card rounded-lg border border-border p-4">
       <div className="flex items-center justify-between mb-4">

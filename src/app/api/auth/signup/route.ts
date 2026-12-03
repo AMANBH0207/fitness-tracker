@@ -8,8 +8,6 @@ export async function POST(request: Request) {
 
     const {firstName, lastName, email, password} = body|| {};
 
-    console.log(body);
-
     if (!firstName || !lastName || !email || !password) {
   return NextResponse.json(
     {

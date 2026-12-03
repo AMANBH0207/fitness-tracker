@@ -6,27 +6,177 @@ datasource db {
   provider = "mysql"
 }
 
-model User {
-  id        String   @id @default(cuid())
-  firstName String
-  lastName  String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  stepLogs  StepLog[]
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
 }
 
+model User {
+  id            String         @id @default(cuid())
+  firstName     String
+  lastName      String
+  email         String         @unique
+  password      String
 
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  goal          Goal?
+  stepLogs      StepLog[]
+  weightLogs    WeightLog[]
+  waterLogs     WaterLog[]
+  mealLogs      MealLog[]
+  workouts      Workout[]
+  activities    Activity[]
+}
+
+model Goal {
+  id                  String   @id @default(cuid())
+
+  dailyStepsGoal      Int      @default(10000)
+  dailyCaloriesGoal   Int      @default(2200)
+  dailyWaterGoal      Float    @default(3)
+  weeklyWorkoutGoal   Int      @default(5)
+
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
 
 model StepLog {
-  id        String   @id @default(cuid())
-  steps     Int
-  distance  Float?
-  calories  Float?
-  duration  Int?
-  date       DateTime
-  createdAt DateTime @default(now())
-  userId     String
-  user       User @relation(fields: [userId], references: [id])
+  id          String   @id @default(cuid())
+
+  date        DateTime
+
+  steps       Int
+
+  distance    Float?
+
+  calories    Float?
+
+  duration    Int?
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, date])
+}
+
+model WeightLog {
+  id          String   @id @default(cuid())
+
+  weight      Float
+
+  bodyFat     Float?
+
+  muscleMass  Float?
+
+  date        DateTime
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model WaterLog {
+  id          String   @id @default(cuid())
+
+  amountMl    Int
+
+  loggedAt    DateTime @default(now())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Food {
+  id          String   @id @default(cuid())
+
+  name        String
+
+  servingSize String?
+
+  calories    Float
+
+  protein     Float
+
+  carbs       Float
+
+  fat         Float
+
+  mealLogs    MealLog[]
+}
+
+model MealLog {
+  id          String    @id @default(cuid())
+
+  mealType    MealType
+
+  quantity    Float
+
+  loggedAt    DateTime  @default(now())
+
+  foodId      String
+  food        Food      @relation(fields: [foodId], references: [id])
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Workout {
+  id                String          @id @default(cuid())
+
+  name              String
+
+  duration          Int
+
+  caloriesBurned    Float?
+
+  startedAt         DateTime
+
+  completedAt       DateTime?
+
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  exercises         ExerciseLog[]
+}
+
+model ExerciseLog {
+  id          String   @id @default(cuid())
+
+  exercise    String
+
+  sets        Int
+
+  reps        Int
+
+  weight      Float?
+
+  workoutId   String
+  workout     Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+
+  title       String
+
+  description String?
+
+  type        String
+
+  createdAt   DateTime @default(now())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

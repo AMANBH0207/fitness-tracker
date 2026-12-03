@@ -1,109 +1,75 @@
-'use client'
-import { MetricCard } from '../cards/metric-card'
-import { Droplet, Flame, TrendingUp, Weight } from 'lucide-react'
-import { StreakCard } from '../cards/streak-card'
-import { StepsChart } from '../charts/steps-chart'
-import { WeightChart } from '../charts/weight-chart'
-import { TodaysGoals } from '../cards/todays-goals'
-import { TodaysWorkout } from '../cards/todays-workout'
-import { RecentActivities } from '../cards/recent-activities'
-import { CaloriesSummary } from '../cards/calories-summary'
+import Link from "next/link";
+import { Footprints, Weight, Flame, Droplet } from "lucide-react";
+import { getDashboard } from "@/lib/dashboard";
+import { StepsChart } from "../charts/steps-chart";
+import { WeightChart } from "../charts/weight-chart";
 
-function dashboard() {
-    const chartData = Array.from({ length: 6 }, (_, i) => ({
-    value: Math.random() * 100 + 50,
-  }))
+const format = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const dateLabel = (date: Date) => date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+export default async function Dashboard() {
+  const { greeting, metrics, charts, workout, activities } = await getDashboard();
+  const cards = [
+    { label: "Steps", href: "/steps", icon: Footprints, current: metrics.steps.today, target: metrics.steps.goal, unit: "" },
+    { label: "Weight", href: "/weight", icon: Weight, current: metrics.weight.current || null, target: null, unit: " kg" },
+    { label: "Calories", href: "/calories", icon: Flame, current: metrics.calories.consumed, target: metrics.calories.goal, unit: " kcal" },
+    { label: "Water", href: "/water", icon: Droplet, current: metrics.water.consumed / 1000, target: metrics.water.goal, unit: " L" },
+  ];
 
   return (
-        <main className="flex-1 overflow-auto">
-          <div className="p-6 max-w-7xl mx-auto">
-            {/* Greeting Section */}
-            <div className="mb-8 flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-foreground mb-1">Good Morning, Aman! 👋</h1>
-                <p className="text-muted-foreground">You&apos;re doing great! Keep it up and crush your goals.</p>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg">
-                <span className="text-muted-foreground">📅</span>
-                <span className="font-medium text-foreground">May 24, 2024</span>
-              </div>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mb-1 text-sm text-muted-foreground">{greeting.date.toLocaleDateString(undefined, { dateStyle: "full" })}</p>
+          <h1 className="text-3xl font-semibold sm:text-4xl">Welcome, {greeting.name}</h1>
+        </div>
+        <Link href="/goals" className="rounded-lg border border-border px-4 py-2 font-medium hover:bg-card">Edit goals</Link>
+      </header>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map(({ label, href, icon: Icon, current, target, unit }) => (
+          <Link key={href} href={href} className="rounded-xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-emerald-500">
+            <div className="mb-4 flex items-center justify-between gap-2 text-sm font-semibold">
+              {label}
+              <span className="grid size-8 place-items-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <Icon className="size-[1.125rem]" aria-hidden="true" />
+              </span>
             </div>
-
-            {/* Metrics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <MetricCard
-                icon={<TrendingUp className="w-5 h-5" />}
-                title="Steps"
-                value="8,500"
-                changeType="increase"
-                change={12}
-                changeLabel="from yesterday"
-                chartData={chartData}
-                color="bg-emerald-100 text-emerald-600"
-              />
-              <MetricCard
-                icon={<Weight className="w-5 h-5" />}
-                title="Weight"
-                value="79.4"
-                unit="kg"
-                changeType="decrease"
-                change={0.3}
-                changeLabel="kg yesterday"
-                chartData={chartData}
-                color="bg-blue-100 text-blue-600"
-              />
-              <MetricCard
-                icon={<Flame className="w-5 h-5" />}
-                title="Calories"
-                value="1,850"
-                changeType="increase"
-                change={8}
-                changeLabel="from yesterday"
-                chartData={chartData}
-                color="bg-orange-100 text-orange-600"
-              />
-              <MetricCard
-                icon={<Droplet className="w-5 h-5" />}
-                title="Water"
-                value="2.4"
-                unit="L"
-                changeType="increase"
-                change={60}
-                changeLabel="of goal"
-                chartData={chartData}
-                color="bg-purple-100 text-purple-600"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Column */}
-              <div className="lg:col-span-2 space-y-8">
-                {/* Streak Card */}
-                <div className="lg:col-span-2">
-                  <StreakCard />
-                </div>
-
-                {/* Charts */}
-                <StepsChart />
-                <WeightChart />
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-8">
-                <TodaysGoals />
-                <StreakCard />
-              </div>
-            </div>
-
-            {/* Bottom Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-              <TodaysWorkout />
-              <RecentActivities />
-              <CaloriesSummary />
-            </div>
-          </div>
-        </main>
-  )
+            <p className="mb-2 text-3xl font-semibold tracking-tight tabular-nums">
+              {current === null ? "No entries" : format(current)}
+              {current !== null && unit && <span className="ml-1 text-base font-medium tracking-normal text-muted-foreground">{unit.trim()}</span>}
+            </p>
+            {target !== null && current !== null && (
+              <>
+                <p className="text-sm text-muted-foreground">Goal {format(target)}{unit}</p>
+                <progress aria-label={`${label} goal progress`} className="h-2 w-full accent-emerald-500" value={Math.min(current, target)} max={target} />
+              </>
+            )}
+          </Link>
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <StepsChart data={charts.steps.map(({ date, steps }) => ({ day: dateLabel(date), steps }))} />
+        <WeightChart data={charts.weight.map(({ date, weight }) => ({ date: dateLabel(date), weight }))} />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="space-y-2 rounded-lg border border-border bg-card p-4">
+          <h2 className="text-lg font-semibold">Today&apos;s workout</h2>
+          {workout ? <p>{workout.name} · {workout.duration} min</p> : <p className="text-muted-foreground">No workouts logged today.</p>}
+          <Link href="/workouts" className="inline-block font-medium underline">Workout log</Link>
+        </section>
+        <section className="space-y-2 rounded-lg border border-border bg-card p-4">
+          <h2 className="text-lg font-semibold">Recent activity</h2>
+          {activities.length ? (
+            <ul className="divide-y divide-border">
+              {activities.map(({ id, title, createdAt }) => (
+                <li key={id} className="flex flex-wrap justify-between gap-x-3 py-2">
+                  <span>{title}</span><time dateTime={createdAt.toISOString()} className="text-sm text-muted-foreground">{dateLabel(createdAt)}</time>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-muted-foreground">No activity yet.</p>}
+        </section>
+      </div>
+    </div>
+  );
 }
-
-export default dashboard

@@ -1,10 +1,5 @@
-import Calories from "@/components/calories/calories";
+import { TrackingPage } from "@/components/tracking-page";
 
-
-export default function CaloriesPage() {
-    return (
-    <div className="p-6">
-      <Calories/>
-    </div>
-  );
+export default function Page() {
+  return <TrackingPage section="calories" />;
 }
