@@ -1,5 +1,6 @@
 "use client";
 
+import GoogleLogin from "@/components/google-login";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -12,7 +13,7 @@ type Field = keyof typeof initial;
 const labels = { firstName: "First Name", lastName: "Last Name", email: "Email Address", password: "Password", confirmPassword: "Confirm Password" };
 const placeholders = { firstName: "John", lastName: "Doe", email: "you@example.com", password: "••••••••", confirmPassword: "••••••••" };
 
-export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
+export default function AuthForm({ mode, googleClientId }: { mode: "signup" | "login"; googleClientId?: string }) {
   const registering = mode === "signup";
   const router = useRouter();
   const [login, loginState] = useLoginMutation();
@@ -107,6 +108,7 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
         <h1 className="mb-2 text-3xl font-bold">{registering ? "Create Account" : "Welcome Back"}</h1>
         <p className="text-muted-foreground">{registering ? "Join FitTrack and start tracking your fitness goals" : "Sign in to your account to continue"}</p>
       </div>
+      {googleClientId && <GoogleLogin clientId={googleClientId} onError={setServerError} />}
       {serverError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{serverError}</div>}
       <form onSubmit={submit} noValidate className="space-y-4">
         {registering && <div className="grid grid-cols-2 gap-4">{field("firstName", "given-name")}{field("lastName", "family-name")}</div>}

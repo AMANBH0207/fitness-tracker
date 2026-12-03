@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validations";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { loginResponse } from "@/lib/login-response";
 
 export async function POST(request: NextRequest) {
     try {
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
             },
         });
 
-        if (!user) {
+        if (!user?.password) {
             return NextResponse.json(
                 {
                     success: false,
@@ -49,41 +49,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email,
-            },
-            process.env.JWT_SECRET!,
-            {
-                expiresIn: "7d",
-            }
-        );
-
-        const response = NextResponse.json(
-            {
-                success: true,
-                message: "Login successful.",
-                user: {
-                    id: user.id,
-                    name: user.firstName + " " + user.lastName,
-                    email: user.email,
-                },
-            },
-            { status: 200 }
-        );
-
-        response.cookies.set({
-            name: "token",
-            value: token,
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            maxAge: 60 * 60 * 24 * 7, // 7 days
-            path: "/",
-        });
-
-        return response;
+        return loginResponse(user);
     } catch (error) {
         console.error(error);
 

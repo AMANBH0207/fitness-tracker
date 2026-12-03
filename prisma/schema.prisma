@@ -18,7 +18,8 @@ model User {
   firstName     String
   lastName      String
   email         String         @unique
-  password      String
+  password      String?
+  googleSubject String?        @unique
 
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
