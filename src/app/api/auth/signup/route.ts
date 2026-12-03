@@ -1,93 +1,25 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { signupSchema } from "@/lib/validations";
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-
-    const {firstName, lastName, email, password} = body|| {};
-
-    if (!firstName || !lastName || !email || !password) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "All fields are required",
-    },
-    { status: 400 }
-  );
-}
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-if (!emailRegex.test(email)) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Invalid email address",
-    },
-    { status: 400 }
-  );
-}
-
-const existingUser = await prisma.user.findUnique({
-  where: {
-    email,
-  },
-});
-
-if (existingUser) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Email already registered",
-    },
-    { status: 409 }
-  );
-}
-
-if (password.length < 6) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Password must be at least 6 characters",
-    },
-    { status: 400 }
-  );
-}
-
-const hashedPassword = await bcrypt.hash(password, 10);
-
-const user = await prisma.user.create({
-  data: {
-    firstName,
-    lastName,
-    email,
-    password: hashedPassword,
-  },
-});
-
-  return NextResponse.json({
-  success: true,
-  message: "User created successfully",
-  user: {
-    id: user.id,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    email: user.email,
-  },
-});
-
-
+    const result = signupSchema.safeParse(await request.json().catch(() => null));
+    if (!result.success) {
+      return NextResponse.json({ success: false, message: result.error.issues[0].message }, { status: 400 });
+    }
+    const { firstName, lastName, email, password } = result.data;
+    const user = await prisma.user.create({
+      data: { firstName, lastName, email, password: await bcrypt.hash(password, 10) },
+      select: { id: true, firstName: true, lastName: true, email: true },
+    });
+    return NextResponse.json({ success: true, message: "User created successfully", user });
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Something went wrong",
-      },
-      {
-        status: 500,
-      }
-    );
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ success: false, message: "Email already registered" }, { status: 409 });
+    }
+    return NextResponse.json({ success: false, message: "Something went wrong" }, { status: 500 });
   }
 }

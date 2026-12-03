@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { loginSchema } from "@/lib/validations";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 export async function POST(request: NextRequest) {
     try {
-        const { email, password } = await request.json();
-
-        if (!email || !password) {
+        const result = loginSchema.safeParse(await request.json().catch(() => null));
+        if (!result.success) {
             return NextResponse.json(
                 {
                     success: false,
-                    message: "Email and password are required.",
+                    message: result.error.issues[0].message,
                 },
                 { status: 400 }
             );
         }
 
+        const { email, password } = result.data;
         const user = await prisma.user.findUnique({
             where: {
                 email,

@@ -1,12 +1,13 @@
 "use client";
 
-import { Home, TrendingUp, Weight, Dumbbell, Flame, Droplet, BarChart3, Target, User, Settings, HeartPulse, Menu, X } from "lucide-react";
+import { Home, TrendingUp, Weight, Dumbbell, Flame, Droplet, BarChart3, Target, User, Settings, HeartPulse, Sparkles, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
+  { href: "/coach", label: "AI Coach", icon: Sparkles },
   { href: "/steps", label: "Steps", icon: TrendingUp },
   { href: "/weight", label: "Weight", icon: Weight },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },

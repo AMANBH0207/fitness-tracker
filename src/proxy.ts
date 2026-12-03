@@ -19,6 +19,7 @@ const PROTECTED_ROUTES = [
     "/goals",
     "/analytics",
     "/calories",
+    "/coach",
 ];
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
@@ -97,6 +98,7 @@ export const config = {
         "/goals/:path*",
         "/analytics/:path*",
         "/calories/:path*",
+        "/coach/:path*",
         "/login",
         "/signup",
         "/forgot-password",
